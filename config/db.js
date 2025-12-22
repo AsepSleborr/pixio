@@ -1,15 +1,18 @@
-const mysql = require('mysql2');
+const { Pool } = require("pg");
 
-const db = mysql.createConnection({
-  host: process.env.DB_HOST,
-  user: process.env.DB_USER,
-  password: process.env.DB_PASS,
-  database: process.env.DB_NAME
+const pool = new Pool({
+  connectionString: process.env.DATABASE_URL,
+  ssl: {
+    rejectUnauthorized: false,
+  },
 });
 
-db.connect(err => {
-  if (err) throw err;
-  console.log('✅ MySQL Connected');
+pool.query("SELECT NOW()", (err, res) => {
+  if (err) {
+    console.error("❌ Database connection failed:", err);
+  } else {
+    console.log("✅ Database connected at:", res.rows[0].now);
+  }
 });
 
-module.exports = db;
+module.exports = pool;
